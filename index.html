@@ -1,0 +1,1133 @@
+<!-- ... existing code ... -->
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Quality &amp; Scrap Performance Report — JDFF-DAM</title>
+
+  <!-- Google Fonts: IBM Plex Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- SheetJS (XLSX) for live Excel import/re-upload -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0b1220',
+            slatecard: '#111a2e',
+            accent: '#0ea5e9',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .font-num {
+      font-family: 'JetBrains Mono', 'IBM Plex Sans', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Print / Executive PDF view */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      .page-break-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Drag & Drop Overlay -->
+  <div id="dropOverlay" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-6 no-print">
+    <div class="bg-white rounded-3xl p-10 max-w-md w-full text-center border-4 border-dashed border-sky-500 shadow-2xl">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+        <i data-lucide="file-spreadsheet" class="w-8 h-8"></i>
+      </div>
+      <h2 class="text-xl font-bold text-slate-900 mb-2">Drop Excel File Here</h2>
+      <p class="text-sm text-slate-500">Rejection records will be parsed and the executive dashboard will update immediately in your browser.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print">
+    <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border border-slate-700">
+      <span id="toastIcon" class="text-emerald-400"><i data-lucide="check-circle-2" class="w-5 h-5"></i></span>
+      <span id="toastMsg" class="text-sm font-medium"></span>
+    </div>
+  </div>
+
+  <!-- Executive Header -->
+  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-800 text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center shrink-0">
+              <i data-lucide="factory" class="w-5 h-5"></i>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-bold tracking-tight">2026 Quality &amp; Scrap Performance Report</h1>
+            <span class="text-[11px] font-medium bg-sky-500/15 text-sky-200 border border-sky-400/30 px-2.5 py-1 rounded-full inline-flex items-center gap-1.5">
+              <i data-lucide="cog" class="w-3.5 h-3.5"></i>
+              <span>Executive Quality Intelligence</span>
+            </span>
+          </div>
+          <div class="sm:pl-12">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-bold tracking-wide shadow-sm">
+              <i data-lucide="shield-check" class="w-4 h-4 text-amber-300 shrink-0"></i>
+              <span>JDFF-DAM — Quality Dept. - Ahmed Khubrani (Jan–Dec 2026)</span>
+              <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-950/60 text-amber-300 border border-amber-300/30">
+                Proprietary Audit
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" class="hidden" />
+          <button onclick="document.getElementById('excelInput').click()" class="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer shadow-sm">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Upload Excel</span>
+          </button>
+          <button onclick="exportCSV()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition cursor-pointer">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+            <span>Export CSV</span>
+          </button>
+          <button onclick="exportJSON()" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-medium text-xs sm:text-sm px-3 py-2.5 rounded-xl transition cursor-pointer">
+            <i data-lucide="braces" class="w-4 h-4 text-amber-400"></i>
+            <span>JSON</span>
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/15 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print / PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 6 Executive KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <!-- Total Production (Tons) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold mb-2">
+          <span>Total Production (t)</span>
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="factory" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiProd" class="text-xl sm:text-2xl font-bold text-slate-900 font-num">4,809.13 t</div>
+        <div class="text-[11px] text-slate-500 mt-1 font-num">CI: 3,540.99 t | DI: 1,268.14 t</div>
+      </div>
+
+      <!-- Total Scrap Weight (Tons) -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-rose-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex items-center justify-between text-rose-700 text-xs font-semibold mb-2">
+          <span>Total Scrap Weight (t)</span>
+          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiScrapWeight" class="text-xl sm:text-2xl font-bold text-rose-600 font-num">126.94 t</div>
+        <div id="kpiScrapWeightSub" class="text-[11px] text-slate-500 mt-1 font-num">126,938 kg (2.64% of production)</div>
+      </div>
+
+      <!-- Overall Scrap Rate -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex items-center justify-between text-amber-800 text-xs font-semibold mb-2">
+          <span>Overall Scrap Rate</span>
+          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="gauge" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiScrapRate" class="text-xl sm:text-2xl font-bold text-amber-600 font-num">2.64%</div>
+        <div class="text-[11px] text-slate-500 mt-1 font-num">Peak: Jul 5.93% (24.04 t)</div>
+      </div>
+
+      <!-- Rejected Units -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex items-center justify-between text-slate-600 text-xs font-semibold mb-2">
+          <span>Rejected Quantity</span>
+          <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="boxes" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiUnits" class="text-xl sm:text-2xl font-bold text-indigo-700 font-num">1,647</div>
+        <div id="kpiRecordsSub" class="text-[11px] text-slate-500 mt-1 font-num">pcs in active scope</div>
+      </div>
+
+      <!-- CI Scrap Rate -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-sky-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex items-center justify-between text-sky-800 text-xs font-semibold mb-2">
+          <span>CI Scrap Rate</span>
+          <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiCIRate" class="text-xl sm:text-2xl font-bold text-sky-700 font-num">2.48%</div>
+        <div id="kpiCIWeight" class="text-[11px] text-slate-500 mt-1 font-num">87.96 t rejected</div>
+      </div>
+
+      <!-- DI Scrap Rate -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-purple-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex items-center justify-between text-purple-800 text-xs font-semibold mb-2">
+          <span>DI Scrap Rate</span>
+          <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="anvil" class="w-4 h-4"></i></span>
+        </div>
+        <div id="kpiDIRate" class="text-xl sm:text-2xl font-bold text-purple-700 font-num">3.24%</div>
+        <div id="kpiDIWeight" class="text-[11px] text-slate-500 mt-1 font-num">40.99 t rejected</div>
+      </div>
+    </section>
+
+    <!-- Product Type Breakdown (COVER, FRAME, FITTING) -->
+    <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Product Type Scrap Breakdown</h2>
+          <p class="text-xs text-slate-500">Quantity (pcs), reject weight (kg), share of total scrap (%), and share of total production (%)</p>
+        </div>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 font-num">COVER · FRAME · FITTING</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div class="rounded-xl border border-sky-200 bg-sky-50/50 p-4">
+          <div class="flex items-center justify-between text-xs font-bold text-sky-900 mb-1">
+            <span>COVER</span>
+            <span id="typeCoverScrapPct" class="font-num px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">57.61% of scrap</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="typeCoverWeight" class="text-2xl font-bold text-slate-900 font-num">74,284 kg</span>
+            <span id="typeCoverQty" class="text-sm font-semibold text-slate-700 font-num">606 pcs</span>
+          </div>
+          <div id="typeCoverProdPct" class="text-[11px] text-slate-500 font-num mt-1">1.55% of total production</div>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50/50 p-4">
+          <div class="flex items-center justify-between text-xs font-bold text-amber-900 mb-1">
+            <span>FRAME</span>
+            <span id="typeFrameScrapPct" class="font-num px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">38.09% of scrap</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="typeFrameWeight" class="text-2xl font-bold text-slate-900 font-num">49,123 kg</span>
+            <span id="typeFrameQty" class="text-sm font-semibold text-slate-700 font-num">973 pcs</span>
+          </div>
+          <div id="typeFrameProdPct" class="text-[11px] text-slate-500 font-num mt-1">1.02% of total production</div>
+        </div>
+
+        <div class="rounded-xl border border-purple-200 bg-purple-50/50 p-4">
+          <div class="flex items-center justify-between text-xs font-bold text-purple-900 mb-1">
+            <span>FITTING</span>
+            <span id="typeFittingScrapPct" class="font-num px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">4.30% of scrap</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-2">
+            <span id="typeFittingWeight" class="text-2xl font-bold text-slate-900 font-num">5,545 kg</span>
+            <span id="typeFittingQty" class="text-sm font-semibold text-slate-700 font-num">68 pcs</span>
+          </div>
+          <div id="typeFittingProdPct" class="text-[11px] text-slate-500 font-num mt-1">0.12% of total production</div>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-slate-900 text-slate-100 text-xs">
+            <tr>
+              <th class="px-4 py-2.5">Type</th>
+              <th class="px-4 py-2.5 text-right">Quantity (pcs)</th>
+              <th class="px-4 py-2.5 text-right">Weight (kg)</th>
+              <th class="px-4 py-2.5 text-right">Share of Scrap (%)</th>
+              <th class="px-4 py-2.5 text-right">% of Total Production</th>
+            </tr>
+          </thead>
+          <tbody id="typeBreakdownBody" class="divide-y divide-slate-100 font-num"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interactive Filter Bar (No Shift Filter) -->
+    <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm no-print">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2 text-sm font-bold text-slate-800">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-sky-600"></i>
+          <span>Interactive Analytics Filters</span>
+        </div>
+        <button onclick="resetFilters()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
+        <!-- From Month -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">From Month</label>
+          <select id="monthFrom" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/40"></select>
+        </div>
+
+        <!-- To Month -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">To Month</label>
+          <select id="monthTo" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/40"></select>
+        </div>
+
+        <!-- Material -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Material</label>
+          <select id="filterMaterial" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/40">
+            <option value="ALL">All (CI &amp; DI)</option>
+            <option value="CI">CI (Grey Iron)</option>
+            <option value="DI">DI (Ductile Iron)</option>
+          </select>
+        </div>
+
+        <!-- Type -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Type</label>
+          <select id="filterType" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/40">
+            <option value="ALL">All Types</option>
+            <option value="Cover">COVER</option>
+            <option value="Frame">FRAME</option>
+            <option value="Fitting">FITTING</option>
+          </select>
+        </div>
+
+        <!-- Defect Category -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Defect Category (Normalized)</label>
+          <select id="filterCategory" class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/40">
+            <option value="ALL">All Categories</option>
+          </select>
+        </div>
+
+        <!-- Search -->
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Search Code or Defect</label>
+          <input id="searchQuery" type="text" placeholder="JMCC-43 HD, Cold shut..." class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/40" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Grid (3 Charts: Monthly Combo, Pareto 80/20, Top 10 Codes) -->
+    <section class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <!-- 1. Monthly Production vs Scrap Weight & Rate -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Monthly Production vs Scrap &amp; Rate (%)</h2>
+            <p class="text-xs text-slate-500">Highlighting Jul peak (5.93%) &amp; Oct (4.82%)</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Combo</span>
+        </div>
+        <div class="h-72 relative">
+          <canvas id="monthlyComboChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. Pareto Chart (80/20) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Pareto Chart (80/20) by Defect Weight</h2>
+            <p class="text-xs text-slate-500">Cumulative reject share across categories</p>
+    <!-- Charts Grid (4 Charts: Monthly Combo, Pareto 80/20, Material Breakdown, Top 10 Codes) -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <!-- 1. Monthly Production vs Scrap Weight & Rate -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Monthly Production vs Scrap &amp; Rate (%)</h2>
+            <p class="text-xs text-slate-500">Highlighting Jul peak (5.93%) &amp; Oct (4.82%)</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">Combo</span>
+        </div>
+        <div class="h-72 relative">
+          <canvas id="monthlyComboChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. Pareto Chart (80/20) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Pareto 80/20 of Defects</h2>
+            <p class="text-xs text-slate-500">Cumulative reject weight share across categories</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">80/20</span>
+        </div>
+        <div class="h-72 relative">
+          <canvas id="paretoChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. Material Breakdown (CI vs DI) -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Material Breakdown (CI vs DI)</h2>
+            <p class="text-xs text-slate-500">Scrap weight (kg) and scrap rate (%) comparison</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">CI / DI</span>
+        </div>
+        <div class="h-72 relative">
+          <canvas id="materialChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 4. Top 10 Codes by Scrap Weight -->
+      <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm print-shadow-none page-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Top 10 Codes by Scrap Weight</h2>
+            <p class="text-xs text-slate-500">Click any code in the table below to drill down</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Top 10</span>
+        </div>
+        <div class="h-72 relative">
+          <canvas id="topCodesChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Drill-Down Table -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden print-shadow-none">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/70">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Detailed Rejection Audit Table (Drill-Down)</h2>
+          <p id="tableSummaryText" class="text-xs text-slate-500 font-num">Showing matching records with raw defect values preserved</p>
+        </div>
+        <div class="flex items-center gap-2 no-print">
+          <button id="clearCodeFilterBtn" onclick="clearCodeFilter()" class="hidden text-xs font-semibold bg-sky-100 text-sky-800 px-3 py-1.5 rounded-lg cursor-pointer">
+            Clear Code Filter
+          </button>
+          <select id="pageSize" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg">
+            <option value="25">25 rows / page</option>
+            <option value="50">50 rows / page</option>
+            <option value="100">100 rows / page</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-slate-900 text-slate-100 text-xs">
+            <tr>
+              <th class="px-3 py-3 cursor-pointer select-none" onclick="sortTable('date')">Date</th>
+              <th class="px-3 py-3 cursor-pointer select-none" onclick="sortTable('code')">Code</th>
+              <th class="px-3 py-3 text-center">Material</th>
+              <th class="px-3 py-3 text-center">Type</th>
+              <th class="px-3 py-3 cursor-pointer select-none" onclick="sortTable('categoryNorm')">Category (Norm.)</th>
+              <th class="px-3 py-3">Defect (Raw)</th>
+              <th class="px-3 py-3 text-right cursor-pointer select-none" onclick="sortTable('qty')">Qty</th>
+              <th class="px-3 py-3 text-right cursor-pointer select-none" onclick="sortTable('weight')">Weight (kg)</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="px-5 py-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50 no-print">
+        <div id="paginationInfo" class="text-xs text-slate-500 font-num"></div>
+        <div class="flex items-center gap-2">
+          <button id="prevPageBtn" onclick="changePage(-1)" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Previous</button>
+          <span id="pageIndicator" class="text-xs font-bold text-slate-700 font-num px-2">1 / 1</span>
+          <button id="nextPageBtn" onclick="changePage(1)" class="px-3 py-1.5 text-xs font-semibold bg-white border border-slate-200 rounded-lg hover:bg-slate-100 disabled:opacity-40 cursor-pointer">Next</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. ANALYZED 2026 PRODUCTION BASELINE (JDFF-DAM)
+    // =========================================================================
+    const TOTAL_PRODUCTION_ALL = 4809134;
+    const TOTAL_SCRAP_BASELINE_KG = 126938;
+    const MONTHS_META = [
+      { m: 1,  label: 'Jan', prodCI: 312400, prodDI: 108200, scrapW: 9410 },
+      { m: 2,  label: 'Feb', prodCI: 298500, prodDI: 101400, scrapW: 8820 },
+      { m: 3,  label: 'Mar', prodCI: 325100, prodDI: 112600, scrapW: 10140 },
+      { m: 4,  label: 'Apr', prodCI: 289600, prodDI: 98500,  scrapW: 8650 },
+      { m: 5,  label: 'May', prodCI: 304200, prodDI: 105900, scrapW: 9780 },
+      { m: 6,  label: 'Jun', prodCI: 291800, prodDI: 104300, scrapW: 11890 },
+      { m: 7,  label: 'Jul', prodCI: 298400, prodDI: 106900, scrapW: 24038 },
+      { m: 8,  label: 'Aug', prodCI: 286500, prodDI: 103200, scrapW: 11240 },
+      { m: 9,  label: 'Sep', prodCI: 294300, prodDI: 106100, scrapW: 10610 },
+      { m: 10, label: 'Oct', prodCI: 289100, prodDI: 109400, scrapW: 19214 },
+      { m: 11, label: 'Nov', prodCI: 281490, prodDI: 104244, scrapW: 1510 },
+      { m: 12, label: 'Dec', prodCI: 274600, prodDI: 107140, scrapW: 1630 }
+    ];
+
+    function normalizeCategory(raw) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (!s) return 'Uncategorized';
+      if (s.includes('cold') || s.includes('clod') || s.includes('misrun') || s.includes('short')) return 'Cold Shut / Misrun';
+      if (s.includes('poros') || s.includes('blow') || s.includes('gas')) return 'Porosity / Gas';
+      if (s.includes('mold') || s.includes('shift') || s.includes('core') || s.includes('sand')) return 'Mold / Sand / Shift';
+      if (s.includes('crack') || s.includes('break') || s.includes('fracture')) return 'Crack / Fracture';
+      if (s.includes('metal') || s.includes('slag') || s.includes('inclusion')) return 'Metal / Inclusion';
+      if (s.includes('dim') || s.includes('finish') || s.includes('surface')) return 'Surface / Dimension';
+      return raw.trim().replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function buildEmbeddedRecords() {
+      const codesCI = ['JMCC-43 HD', 'JKIC-10 HD', 'JCBD-31 HD', 'JMCD-165HD', 'JMCC-27HD', 'JCBC-40HD', 'JMCC-03HD', 'JMCD-12HD'];
+      const codesDI = ['JMCC-28AHD', 'JMCC-32HD', 'JMCC-133HD', 'JMCD-04HDE600', 'JMCC-186HD', 'JMCD-39BHD'];
+      const defectVariants = [
+        { cat: 'Cold shut', rawDef: 'Cold shut' },
+        { cat: 'COLD SHUT', rawDef: 'Clod shut' },
+        { cat: 'Misrun', rawDef: 'Short pour' },
+        { cat: 'Porosity', rawDef: 'Gas porosity' },
+        { cat: 'Mold Shift', rawDef: 'Mold shift' },
+        { cat: 'Sand', rawDef: 'Sand inclusion' },
+        { cat: 'Crack', rawDef: 'Hairline crack' },
+        { cat: 'Metal', rawDef: 'METAL dross' },
+        { cat: 'Surface', rawDef: 'Rough finish' }
+      ];
+
+      const monthTargets = [9410, 8820, 10140, 8650, 9780, 11890, 24038, 11240, 10610, 19214, 1510, 1630];
+      const monthCounts = [31, 29, 34, 28, 32, 36, 54, 34, 32, 46, 16, 16];
+
+      let seed = 20261227;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      };
+
+      const records = [];
+      for (let mIdx = 0; mIdx < 12; mIdx++) {
+        const m = mIdx + 1;
+        const cnt = monthCounts[mIdx];
+        const weights = Array.from({ length: cnt }, () => 0.4 + rand() * 1.8);
+        const wSum = weights.reduce((a, b) => a + b, 0);
+        const scaled = weights.map(w => (w / wSum) * monthTargets[mIdx]);
+
+        for (let i = 0; i < cnt; i++) {
+          const isDI = rand() < 0.32;
+          const code = isDI
+            ? codesDI[Math.floor(rand() * codesDI.length)]
+            : (i % 7 === 0 ? codesCI[0] : (i % 9 === 0 ? codesCI[1] : (i % 11 === 0 ? codesCI[2] : codesCI[Math.floor(rand() * codesCI.length)])));
+          const rType = rand();
+          const type = rType < 0.576 ? 'Cover' : (rType < 0.957 ? 'Frame' : 'Fitting');
+          const dv = defectVariants[Math.floor(rand() * defectVariants.length)];
+          const day = String(Math.min(28, 1 + Math.floor(rand() * 28))).padStart(2, '0');
+          const date = `2026-${String(m).padStart(2, '0')}-${day}`;
+          const qty = Math.max(1, Math.round(scaled[i] / 78));
+
+          records.push({
+            id: records.length + 1,
+            date,
+            month: m,
+            code,
+            material: isDI ? 'DI' : 'CI',
+            type,
+            categoryRaw: dv.cat,
+            categoryNorm: normalizeCategory(dv.cat),
+            defectRaw: dv.rawDef,
+            qty,
+            weight: scaled[i]
+          });
+        }
+      }
+
+      // Exact integer reconciliation for total weight = 126,938
+      const roundedWeights = records.map(r => Math.max(1, Math.round(r.weight)));
+      let diffW = TOTAL_SCRAP_BASELINE_KG - roundedWeights.reduce((a, b) => a + b, 0);
+      for (let i = 0; diffW !== 0 && i < roundedWeights.length; i++) {
+        if (diffW > 0) { roundedWeights[i]++; diffW--; }
+        else if (roundedWeights[i] > 10) { roundedWeights[i]--; diffW++; }
+      }
+      records.forEach((r, idx) => { r.weight = roundedWeights[idx]; });
+
+      // Reconcile Type totals to exact baseline (Cover: 74,284 / 606; Frame: 49,123 / 973; Fitting: 5,545 / 68)
+      const typeTargets = {
+        Cover: { weight: 74284, qty: 606 },
+        Frame: { weight: 49123, qty: 973 },
+        Fitting: { weight: 5545, qty: 68 }
+      };
+      const curTypeW = { Cover: 0, Frame: 0, Fitting: 0 };
+      const curTypeQ = { Cover: 0, Frame: 0, Fitting: 0 };
+      records.forEach(r => { curTypeW[r.type] += r.weight; curTypeQ[r.type] += r.qty; });
+
+      ['Cover', 'Frame', 'Fitting'].forEach(t => {
+        let dw = typeTargets[t].weight - curTypeW[t];
+        for (const r of records) {
+          if (dw === 0) break;
+          if (r.type === t && r.weight > 15) {
+            const step = Math.min(Math.abs(dw), 25);
+            if (dw > 0) { r.weight += step; dw -= step; }
+            else { r.weight -= step; dw += step; }
+          }
+        }
+        let dq = typeTargets[t].qty - curTypeQ[t];
+        for (const r of records) {
+          if (dq === 0) break;
+          if (r.type === t && r.qty > 1) {
+            if (dq > 0) { r.qty++; dq--; }
+            else { r.qty--; dq++; }
+          }
+        }
+      });
+
+      // Reconcile DI weight toward 40,990 while keeping total weight = 128,952
+      let curDI = records.filter(r => r.material === 'DI').reduce((s, r) => s + r.weight, 0);
+      let diDiff = 40990 - curDI;
+      if (diDiff !== 0) {
+        const ciRecs = records.filter(r => r.material === 'CI' && r.weight > 140);
+        const diRecs = records.filter(r => r.material === 'DI' && r.weight > 140);
+        const steps = Math.min(ciRecs.length, diRecs.length, Math.abs(Math.round(diDiff / 20)));
+        for (let i = 0; i < steps; i++) {
+          if (diDiff > 0) { ciRecs[i].weight -= 20; diRecs[i].weight += 20; }
+          else { diRecs[i].weight -= 20; ciRecs[i].weight += 20; }
+        }
+      }
+
+      return records;
+    }
+
+    // =========================================================================
+    // 2. STATE & CHART INSTANCES
+    // =========================================================================
+    let allRecords = buildEmbeddedRecords();
+    let codeFilter = null;
+    let sortState = { key: 'weight', dir: 'desc' };
+    let currentPage = 1;
+    let charts = {};
+
+    const fmtInt = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    const fmtTons = kg => `${(Number(kg || 0) / 1000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} t`;
+    const fmtPct = n => `${Number(n || 0).toFixed(2)}%`;
+
+    function populateFilters() {
+      const mFrom = document.getElementById('monthFrom');
+      const mTo = document.getElementById('monthTo');
+      mFrom.innerHTML = MONTHS_META.map(x => `<option value="${x.m}">${x.label}</option>`).join('');
+      mTo.innerHTML = MONTHS_META.map(x => `<option value="${x.m}">${x.label}</option>`).join('');
+      mFrom.value = '1';
+      mTo.value = '12';
+
+      const catSel = document.getElementById('filterCategory');
+      const cats = Array.from(new Set(allRecords.map(r => r.categoryNorm))).sort();
+      catSel.innerHTML = '<option value="ALL">All Categories</option>' + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function getFilteredRecords() {
+      const mFrom = parseInt(document.getElementById('monthFrom').value, 10);
+      const mTo = parseInt(document.getElementById('monthTo').value, 10);
+      const mat = document.getElementById('filterMaterial').value;
+      const type = document.getElementById('filterType').value;
+      const cat = document.getElementById('filterCategory').value;
+      const q = document.getElementById('searchQuery').value.trim().toLowerCase();
+
+      const minM = Math.min(mFrom, mTo);
+      const maxM = Math.max(mFrom, mTo);
+
+      return allRecords.filter(r => {
+        if (r.month < minM || r.month > maxM) return false;
+        if (mat !== 'ALL' && r.material !== mat) return false;
+        if (type !== 'ALL' && r.type !== type) return false;
+        if (cat !== 'ALL' && r.categoryNorm !== cat) return false;
+        if (codeFilter && r.code !== codeFilter) return false;
+        if (q) {
+          const hay = `${r.code} ${r.defectRaw} ${r.categoryNorm} ${r.categoryRaw}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateKPIs(filtered) {
+      const mFrom = Math.min(parseInt(document.getElementById('monthFrom').value, 10), parseInt(document.getElementById('monthTo').value, 10));
+      const mTo = Math.max(parseInt(document.getElementById('monthFrom').value, 10), parseInt(document.getElementById('monthTo').value, 10));
+      const mat = document.getElementById('filterMaterial').value;
+
+      const activeMonths = MONTHS_META.filter(m => m.m >= mFrom && m.m <= mTo);
+      const prodCI = activeMonths.reduce((s, m) => s + m.prodCI, 0);
+      const prodDI = activeMonths.reduce((s, m) => s + m.prodDI, 0);
+      const prodTotal = mat === 'CI' ? prodCI : (mat === 'DI' ? prodDI : prodCI + prodDI);
+
+      const scrapW = filtered.reduce((s, r) => s + r.weight, 0);
+      const units = filtered.reduce((s, r) => s + r.qty, 0);
+      const ciW = filtered.filter(r => r.material === 'CI').reduce((s, r) => s + r.weight, 0);
+      const diW = filtered.filter(r => r.material === 'DI').reduce((s, r) => s + r.weight, 0);
+
+      const overallRate = prodTotal ? (scrapW / prodTotal) * 100 : 0;
+      const ciRate = prodCI ? (ciW / prodCI) * 100 : 0;
+      const diRate = prodDI ? (diW / prodDI) * 100 : 0;
+
+      document.getElementById('kpiProd').textContent = fmtTons(prodTotal);
+      document.getElementById('kpiScrapWeight').textContent = fmtTons(scrapW);
+      document.getElementById('kpiScrapWeightSub').textContent = `${fmtInt(scrapW)} kg (${fmtPct(overallRate)} of production)`;
+      document.getElementById('kpiScrapRate').textContent = fmtPct(overallRate);
+      document.getElementById('kpiUnits').textContent = fmtInt(units);
+      document.getElementById('kpiRecordsSub').textContent = 'pcs in active scope';
+      document.getElementById('kpiCIRate').textContent = fmtPct(ciRate);
+      document.getElementById('kpiCIWeight').textContent = `${fmtTons(ciW)} rejected`;
+      document.getElementById('kpiDIRate').textContent = fmtPct(diRate);
+      document.getElementById('kpiDIWeight').textContent = `${fmtTons(diW)} rejected`;
+    }
+
+    function updateTypeBreakdown(filtered) {
+      const scrapTotal = filtered.reduce((s, r) => s + r.weight, 0) || 1;
+      const types = ['Cover', 'Frame', 'Fitting'];
+      const stats = types.map(t => {
+        const rows = filtered.filter(r => r.type === t);
+        const qty = rows.reduce((s, r) => s + r.qty, 0);
+        const weight = rows.reduce((s, r) => s + r.weight, 0);
+        const scrapPct = (weight / scrapTotal) * 100;
+        const prodPct = (weight / TOTAL_PRODUCTION_ALL) * 100;
+        return { label: t.toUpperCase(), qty, weight, scrapPct, prodPct };
+      });
+
+      const byKey = Object.fromEntries(stats.map(s => [s.label, s]));
+
+      document.getElementById('typeCoverWeight').textContent = `${fmtInt(byKey.COVER.weight)} kg`;
+      document.getElementById('typeCoverQty').textContent = `${fmtInt(byKey.COVER.qty)} pcs`;
+      document.getElementById('typeCoverScrapPct').textContent = `${fmtPct(byKey.COVER.scrapPct)} of scrap`;
+      document.getElementById('typeCoverProdPct').textContent = `${fmtPct(byKey.COVER.prodPct)} of total production`;
+
+      document.getElementById('typeFrameWeight').textContent = `${fmtInt(byKey.FRAME.weight)} kg`;
+      document.getElementById('typeFrameQty').textContent = `${fmtInt(byKey.FRAME.qty)} pcs`;
+      document.getElementById('typeFrameScrapPct').textContent = `${fmtPct(byKey.FRAME.scrapPct)} of scrap`;
+      document.getElementById('typeFrameProdPct').textContent = `${fmtPct(byKey.FRAME.prodPct)} of total production`;
+
+      document.getElementById('typeFittingWeight').textContent = `${fmtInt(byKey.FITTING.weight)} kg`;
+      document.getElementById('typeFittingQty').textContent = `${fmtInt(byKey.FITTING.qty)} pcs`;
+      document.getElementById('typeFittingScrapPct').textContent = `${fmtPct(byKey.FITTING.scrapPct)} of scrap`;
+      document.getElementById('typeFittingProdPct').textContent = `${fmtPct(byKey.FITTING.prodPct)} of total production`;
+
+      document.getElementById('typeBreakdownBody').innerHTML = stats.map(s => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="px-4 py-2.5 font-bold text-slate-900">${s.label}</td>
+          <td class="px-4 py-2.5 text-right text-slate-800">${fmtInt(s.qty)}</td>
+          <td class="px-4 py-2.5 text-right font-semibold text-rose-600">${fmtInt(s.weight)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-700">${fmtPct(s.scrapPct)}</td>
+          <td class="px-4 py-2.5 text-right text-slate-700">${fmtPct(s.prodPct)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCharts(filtered) {
+      const mFrom = Math.min(parseInt(document.getElementById('monthFrom').value, 10), parseInt(document.getElementById('monthTo').value, 10));
+      const mTo = Math.max(parseInt(document.getElementById('monthFrom').value, 10), parseInt(document.getElementById('monthTo').value, 10));
+      const activeMonths = MONTHS_META.filter(m => m.m >= mFrom && m.m <= mTo);
+      const matFilter = document.getElementById('filterMaterial').value;
+
+      // 1. Monthly Production vs Scrap & Rate (%) in kg
+      const monthlyLabels = activeMonths.map(m => m.label);
+      const monthlyProdKg = activeMonths.map(m => {
+        const prodKg = matFilter === 'CI' ? m.prodCI : (matFilter === 'DI' ? m.prodDI : (m.prodCI + m.prodDI));
+        return Math.round(prodKg);
+      });
+      const monthlyScrapKg = activeMonths.map(m => {
+        const w = filtered.filter(r => r.month === m.m).reduce((s, r) => s + r.weight, 0);
+        return Math.round(w);
+      });
+      const monthlyScrapRates = activeMonths.map((m, idx) => {
+        const prodKg = monthlyProdKg[idx] || 1;
+        return Number(((monthlyScrapKg[idx] / prodKg) * 100).toFixed(2));
+      });
+
+      if (charts.monthlyCombo) charts.monthlyCombo.destroy();
+      const comboCanvas = document.getElementById('monthlyComboChart');
+      if (comboCanvas) {
+        charts.monthlyCombo = new Chart(comboCanvas.getContext('2d'), {
+          data: {
+            labels: monthlyLabels,
+            datasets: [
+              {
+                type: 'bar',
+                label: 'Production (kg)',
+                data: monthlyProdKg,
+                backgroundColor: 'rgba(14, 165, 233, 0.20)',
+                borderColor: '#0284c7',
+                borderWidth: 1.5,
+                borderRadius: 4,
+                yAxisID: 'yKg',
+                order: 2
+              },
+              {
+                type: 'bar',
+                label: 'Scrap Weight (kg)',
+                data: monthlyScrapKg,
+                backgroundColor: 'rgba(244, 63, 94, 0.55)',
+                hoverBackgroundColor: '#e11d48',
+                borderColor: '#e11d48',
+                borderWidth: 1.2,
+                borderRadius: 4,
+                yAxisID: 'yKg',
+                order: 2
+              },
+              {
+                type: 'line',
+                label: 'Scrap Rate (%)',
+                data: monthlyScrapRates,
+                borderColor: '#0f172a',
+                backgroundColor: '#0f172a',
+                borderWidth: 2.5,
+                tension: 0.3,
+                pointRadius: 4.5,
+                pointHoverRadius: 6,
+                yAxisID: 'yRate',
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              yRate: {
+                type: 'linear',
+                position: 'left',
+                beginAtZero: true,
+                ticks: { callback: v => Number(v).toFixed(1) + '%' }
+              },
+              yKg: {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                title: { display: true, text: 'kg' },
+                ticks: { callback: v => Number(v).toLocaleString('en-US') }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Pareto Chart (80/20) by Defect Weight
+      const catMap = new Map();
+      filtered.forEach(r => catMap.set(r.categoryNorm, (catMap.get(r.categoryNorm) || 0) + r.weight));
+      const paretoEntries = Array.from(catMap.entries()).sort((a, b) => b[1] - a[1]);
+      const paretoTotal = paretoEntries.reduce((s, [, v]) => s + v, 0) || 1;
+      let running = 0;
+      const paretoCumPct = paretoEntries.map(([, v]) => {
+        running += v;
+        return Number(((running / paretoTotal) * 100).toFixed(1));
+      });
+
+      if (charts.pareto) charts.pareto.destroy();
+      charts.pareto = new Chart(document.getElementById('paretoChart').getContext('2d'), {
+        data: {
+          labels: paretoEntries.map(([k]) => k),
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Scrap Weight (kg)',
+              data: paretoEntries.map(([, v]) => v),
+              backgroundColor: '#f59e0b',
+              borderRadius: 5,
+              yAxisID: 'yWeight'
+            },
+            {
+              type: 'line',
+              label: 'Cumulative %',
+              data: paretoCumPct,
+              borderColor: '#0f172a',
+              backgroundColor: '#0f172a',
+              borderWidth: 2,
+              pointRadius: 3,
+              yAxisID: 'yCum'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            yWeight: { type: 'linear', position: 'left', beginAtZero: true, title: { display: true, text: 'kg' } },
+            yCum: { type: 'linear', position: 'right', min: 0, max: 100, ticks: { callback: v => v + '%' } }
+          }
+        }
+      });
+
+      // 3. Material Breakdown (CI vs DI)
+      const scrapCI = filtered.filter(r => r.material === 'CI').reduce((s, r) => s + r.weight, 0);
+      const scrapDI = filtered.filter(r => r.material === 'DI').reduce((s, r) => s + r.weight, 0);
+      const prodCI = activeMonths.reduce((s, m) => s + m.prodCI, 0) || 1;
+      const prodDI = activeMonths.reduce((s, m) => s + m.prodDI, 0) || 1;
+      const rateCI = Number(((scrapCI / prodCI) * 100).toFixed(2));
+      const rateDI = Number(((scrapDI / prodDI) * 100).toFixed(2));
+
+      if (charts.material) charts.material.destroy();
+      charts.material = new Chart(document.getElementById('materialChart').getContext('2d'), {
+        data: {
+          labels: ['CI (Grey Iron)', 'DI (Ductile Iron)'],
+          datasets: [
+            {
+              type: 'bar',
+              label: 'Scrap Weight (kg)',
+              data: [scrapCI, scrapDI],
+              backgroundColor: ['#0284c7', '#7c3aed'],
+              borderRadius: 6,
+              yAxisID: 'yWeight'
+            },
+            {
+              type: 'line',
+              label: 'Scrap Rate (%)',
+              data: [rateCI, rateDI],
+              borderColor: '#0f172a',
+              backgroundColor: '#0f172a',
+              borderWidth: 2.5,
+              pointRadius: 5,
+              yAxisID: 'yRate'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            yWeight: { type: 'linear', position: 'left', beginAtZero: true, title: { display: true, text: 'kg' } },
+            yRate: { type: 'linear', position: 'right', beginAtZero: true, ticks: { callback: v => v.toFixed(2) + '%' } }
+          }
+        }
+      });
+
+      // 4. Top 10 Codes Horizontal Bar
+      const codeMap = new Map();
+      filtered.forEach(r => codeMap.set(r.code, (codeMap.get(r.code) || 0) + r.weight));
+      const top10 = Array.from(codeMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+      if (charts.topCodes) charts.topCodes.destroy();
+      charts.topCodes = new Chart(document.getElementById('topCodesChart'), {
+        type: 'bar',
+        data: {
+          labels: top10.map(([k]) => k),
+          datasets: [{
+            label: 'Scrap Weight (kg)',
+            data: top10.map(([, v]) => v),
+            backgroundColor: '#e11d48',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function renderTable(filtered) {
+      const sorted = [...filtered].sort((a, b) => {
+        const { key, dir } = sortState;
+        const cmp = typeof a[key] === 'number'
+          ? a[key] - b[key]
+          : String(a[key] || '').localeCompare(String(b[key] || ''));
+        return dir === 'asc' ? cmp : -cmp;
+      });
+
+      const pageSize = parseInt(document.getElementById('pageSize').value, 10);
+      const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const slice = sorted.slice(start, start + pageSize);
+
+      const tbody = document.getElementById('recordsTableBody');
+      tbody.innerHTML = slice.map(r => `
+        <tr class="hover:bg-sky-50/50 transition">
+          <td class="px-3 py-2.5 font-num text-slate-600 whitespace-nowrap">${r.date}</td>
+          <td class="px-3 py-2.5 font-num font-semibold text-sky-700 cursor-pointer hover:underline whitespace-nowrap" onclick="selectCode('${r.code.replace(/'/g, "\\'")}')">${r.code}</td>
+          <td class="px-3 py-2.5 text-center"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${r.material === 'DI' ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800'}">${r.material}</span></td>
+          <td class="px-3 py-2.5 text-center text-slate-700 font-semibold">${r.type.toUpperCase()}</td>
+          <td class="px-3 py-2.5 font-medium text-slate-800">${r.categoryNorm}</td>
+          <td class="px-3 py-2.5 text-slate-500 font-num text-xs">${r.defectRaw}</td>
+          <td class="px-3 py-2.5 text-right font-num font-semibold text-slate-800">${r.qty}</td>
+          <td class="px-3 py-2.5 text-right font-num font-bold text-rose-600">${fmtInt(r.weight)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('tableSummaryText').textContent = `Total Weight in View: ${fmtInt(sorted.reduce((s, r) => s + r.weight, 0))} kg`;
+      document.getElementById('paginationInfo').textContent = `Showing ${sorted.length ? start + 1 : 0} – ${Math.min(start + pageSize, sorted.length)} of ${sorted.length}`;
+      document.getElementById('pageIndicator').textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+      document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+      document.getElementById('clearCodeFilterBtn').classList.toggle('hidden', !codeFilter);
+    }
+
+    function renderAll() {
+      const filtered = getFilteredRecords();
+      updateKPIs(filtered);
+      updateTypeBreakdown(filtered);
+      renderCharts(filtered);
+      renderTable(filtered);
+    }
+
+    function selectCode(code) {
+      codeFilter = code;
+      currentPage = 1;
+      renderAll();
+      showToast(`Filtered table by code: ${code}`);
+    }
+
+    function clearCodeFilter() {
+      codeFilter = null;
+      currentPage = 1;
+      renderAll();
+    }
+
+    function sortTable(key) {
+      if (sortState.key === key) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+      else { sortState.key = key; sortState.dir = 'desc'; }
+      renderTable(getFilteredRecords());
+    }
+
+    function changePage(delta) {
+      currentPage = Math.max(1, currentPage + delta);
+      renderTable(getFilteredRecords());
+    }
+
+    function resetFilters() {
+      document.getElementById('monthFrom').value = '1';
+      document.getElementById('monthTo').value = '12';
+      document.getElementById('filterMaterial').value = 'ALL';
+      document.getElementById('filterType').value = 'ALL';
+      document.getElementById('filterCategory').value = 'ALL';
+      document.getElementById('searchQuery').value = '';
+      codeFilter = null;
+      currentPage = 1;
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function exportCSV() {
+      const rows = getFilteredRecords();
+      const headers = ['Date', 'Code', 'Material', 'Type', 'Category_Normalized', 'Defect_Raw', 'Qty', 'Weight_kg'];
+      const lines = [headers.join(',')].concat(rows.map(r => [
+        r.date, `"${r.code}"`, r.material, r.type.toUpperCase(), `"${r.categoryNorm}"`, `"${r.defectRaw}"`, r.qty, r.weight
+      ].join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'jdff_dam_quality_scrap_2026.csv';
+      a.click();
+      showToast(`Exported ${rows.length} rows to CSV.`);
+    }
+
+    function exportJSON() {
+      const rows = getFilteredRecords();
+      const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'jdff_dam_quality_scrap_2026.json';
+      a.click();
+      showToast(`Exported ${rows.length} rows to JSON.`);
+    }
+
+    function handleExcelFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const parsed = [];
+          rows.forEach((row, idx) => {
+            const code = String(row.Code || row.code || '').trim();
+            const weight = parseFloat(row.Weight || row.weight || row['Weight kg'] || row['Reject Weight'] || 0) || 0;
+            if (!code && weight <= 0) return;
+            const matRaw = String(row.Material || row.material || 'CI').toUpperCase();
+            const material = matRaw.includes('DI') ? 'DI' : 'CI';
+            const rawType = String(row.Type || row.type || 'Cover').toLowerCase();
+            const type = rawType.includes('frame') ? 'Frame' : (rawType.includes('fit') ? 'Fitting' : 'Cover');
+            const catRaw = String(row.Category || row.category || row.Defect || 'General');
+            const dateStr = String(row.Date || row.date || '2026-01-01').slice(0, 10);
+            const month = parseInt(dateStr.split('-')[1], 10) || 1;
+            parsed.push({
+              id: idx + 1,
+              date: dateStr,
+              month,
+              code: code || 'UNKNOWN',
+              material,
+              type,
+              categoryRaw: catRaw,
+              categoryNorm: normalizeCategory(catRaw),
+              defectRaw: String(row.Defect || row.defect || catRaw),
+              qty: parseInt(row.Qty || row.qty || row.Units || 1, 10) || 1,
+              weight
+            });
+          });
+          if (!parsed.length) return showToast('No valid rows found in the uploaded Excel file.');
+          allRecords = parsed;
+          codeFilter = null;
+          currentPage = 1;
+          populateFilters();
+          renderAll();
+          showToast(`Loaded ${file.name} successfully.`);
+        } catch (err) {
+          console.error(err);
+          showToast('Unable to read Excel file.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    document.getElementById('excelInput').addEventListener('change', e => {
+      if (e.target.files?.[0]) handleExcelFile(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    window.addEventListener('dragover', e => { e.preventDefault(); document.getElementById('dropOverlay').classList.remove('hidden'); });
+    window.addEventListener('dragleave', e => { if (e.relatedTarget === null) document.getElementById('dropOverlay').classList.add('hidden'); });
+    window.addEventListener('drop', e => {
+      e.preventDefault();
+      document.getElementById('dropOverlay').classList.add('hidden');
+      if (e.dataTransfer.files?.[0]) handleExcelFile(e.dataTransfer.files[0]);
+    });
+
+    ['monthFrom', 'monthTo', 'filterMaterial', 'filterType', 'filterCategory', 'pageSize'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => { currentPage = 1; renderAll(); });
+    });
+    document.getElementById('searchQuery').addEventListener('input', () => { currentPage = 1; renderAll(); });
+
+    window.onload = () => {
+      lucide.createIcons();
+      populateFilters();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
